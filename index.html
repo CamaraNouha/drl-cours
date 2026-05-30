@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Reinforcement Learning — Cours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12;--bg2:#0e131b;--surface:#121821;--surface2:#161d28;--line:#222c3a;
+  --ink:#e9e7df;--muted:#8a96a6;--faint:#586374;
+  --phos:#9fef00;--gold:#ffb627;--danger:#ff4d6d;--cool:#4cc9f0;--mag:#c77dff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk",sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle at 1px 1px, rgba(140,160,190,.10) 1px, transparent 0);background-size:34px 34px;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, #000 30%, transparent 90%)}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",monospace}
+::selection{background:var(--phos);color:#0a0d12}
+
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(10,13,18,.72);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.5px;color:var(--phos);font-weight:700;white-space:nowrap}
+.brand span{color:var(--muted);font-weight:400}
+.nav-links{display:flex;gap:20px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{color:var(--muted);text-decoration:none;transition:color .2s;font-family:"JetBrains Mono",monospace}
+.nav-links a:hover{color:var(--ink)}
+@media(max-width:820px){.nav-links{display:none}}
+
+.hero{padding:120px 0 80px;position:relative}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--phos);border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:100px;margin-bottom:28px}
+.tag .dot{width:7px;height:7px;border-radius:50%;background:var(--phos);box-shadow:0 0 10px var(--phos);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:"Fraunces",serif;font-weight:400;font-size:clamp(46px,8vw,90px);line-height:.98;letter-spacing:-.02em;margin:0 0 24px}
+h1 em{font-style:italic;color:var(--phos)}
+.lede{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:640px;line-height:1.55}
+.hero-stats{display:flex;gap:40px;margin-top:48px;flex-wrap:wrap}
+.hero-stats .n{font-family:"JetBrains Mono",monospace;font-size:30px;color:var(--ink);font-weight:700}
+.hero-stats .l{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:1px}
+
+section{padding:72px 0;position:relative}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--phos);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--phos)}
+.kicker.gold{color:var(--gold)}.kicker.gold::before{background:var(--gold)}
+.kicker.cool{color:var(--cool)}.kicker.cool::before{background:var(--cool)}
+.kicker.mag{color:var(--mag)}.kicker.mag::before{background:var(--mag)}
+h2{font-family:"Fraunces",serif;font-weight:400;font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0 0 18px}
+h2 em{font-style:italic;color:var(--gold)}
+.sec-lede{color:var(--muted);max-width:660px;font-size:17px;margin-bottom:8px}
+
+.panel{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:26px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:36px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--phos)}
+.card .ico{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--bg);background:var(--phos);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;margin-bottom:16px}
+.card h3{font-family:"Fraunces",serif;font-weight:500;font-size:21px;margin:0 0 8px}
+.card p{color:var(--muted);font-size:14.5px;margin:0;line-height:1.55}
+.card .term{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);margin-top:12px;text-transform:uppercase;letter-spacing:1px}
+
+.loop-wrap{margin-top:40px}
+#loopSvg{width:100%;height:auto;max-height:380px}
+.loop-cap{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+.loop-cap b{color:var(--phos)}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;background:var(--surface2);color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:9px;cursor:pointer;transition:all .18s;letter-spacing:.3px}
+button:hover{border-color:var(--phos);color:var(--phos)}
+button:active{transform:scale(.97)}
+button.primary{background:var(--phos);color:#0a0d12;border-color:var(--phos);font-weight:700}
+button.primary:hover{color:#0a0d12;filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.slider-row{display:flex;flex-direction:column;gap:6px}
+.slider-row label{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.slider-row label b{color:var(--phos);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:var(--line);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--phos);box-shadow:0 0 8px rgba(159,239,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--phos);cursor:pointer}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat .v{font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:700;color:var(--ink)}
+.stat .v.pos{color:var(--gold)}.stat .v.cool{color:var(--cool)}.stat .v.ph{color:var(--phos)}
+.stat .k{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.note{font-size:12.5px;color:var(--faint);font-family:"JetBrains Mono",monospace;margin-top:14px;line-height:1.7}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* BANDIT */
+.bandit{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:620px){.bandit{grid-template-columns:1fr 1fr}}
+.machine{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 14px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.machine.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.machine .name{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);margin-bottom:10px}
+.bar-track{height:90px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--phos),#5a8a00);transition:height .3s ease;border-radius:0 0 5px 5px}
+.true-mark{position:absolute;left:0;right:0;height:2px;background:var(--gold);opacity:0;transition:opacity .3s}
+.true-mark.show{opacity:1}
+.machine .est{font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:700;color:var(--phos);margin-top:10px}
+.machine .pulls{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--faint);margin-top:2px}
+
+/* NET LAB (DQN / Actor-Critic) */
+.netlab{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;margin-top:36px}
+@media(max-width:860px){.netlab{grid-template-columns:1fr}}
+.net-box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+.net-box svg{width:100%;height:auto;display:block}
+.net-side{display:flex;flex-direction:column;gap:16px}
+.qout{display:flex;gap:10px}
+.qcell{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;transition:all .2s}
+.qcell.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.qcell .lab{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.qcell .val{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;color:var(--phos);margin-top:4px}
+.qcell.win .val{color:var(--gold)}
+.eqn{font-family:"JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13px;line-height:1.9;overflow-x:auto;color:var(--muted)}
+.eqn b{color:var(--phos)}.eqn .g{color:var(--gold)}.eqn .c{color:var(--cool)}.eqn .m{color:var(--mag)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);margin-top:6px;padding:0 4px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:2px}
+
+/* PROB BARS (actor) */
+.probs{display:flex;flex-direction:column;gap:8px}
+.prob-row{display:flex;align-items:center;gap:10px}
+.prob-row .pl{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);width:64px}
+.prob-bar{flex:1;height:14px;background:var(--bg);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.prob-bar i{display:block;height:100%;background:linear-gradient(90deg,#5a8a00,var(--phos));transition:width .35s ease}
+.prob-row .pv{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--phos);width:46px;text-align:right}
+.critic-box{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--cool);border-radius:10px;padding:14px}
+.critic-box .lab{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.critic-box .val{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700;color:var(--cool)}
+
+/* PPO */
+.ppo-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin-top:36px}
+@media(max-width:860px){.ppo-grid{grid-template-columns:1fr}}
+.ppo-canvas-box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+#ppoCanvas{width:100%;height:auto;display:block}
+.ppo-legend{display:flex;gap:18px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:10px;padding:0 4px}
+.ppo-legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:2px}
+.ppo-legend i.dash{background:repeating-linear-gradient(90deg,var(--gold) 0 4px,transparent 4px 7px)}
+
+/* TAXONOMY */
+.taxo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+@media(max-width:720px){.taxo{grid-template-columns:1fr}}
+.tx{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--surface)}
+.tx h3{font-family:"Fraunces",serif;font-weight:500;font-size:22px;margin:0 0 6px}
+.tx .sub{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.tx p{color:var(--muted);font-size:14px;margin:0;line-height:1.55}
+.tx.v{border-top:3px solid var(--phos)}.tx.v .sub{color:var(--phos)}
+.tx.p{border-top:3px solid var(--cool)}.tx.p .sub{color:var(--cool)}
+.tx.ac{border-top:3px solid var(--gold)}.tx.ac .sub{color:var(--gold)}
+
+/* DQN concept cards inline */
+.dqn-flow{display:flex;align-items:stretch;gap:0;margin-top:30px;flex-wrap:wrap}
+.dqn-node{flex:1;min-width:140px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 14px;text-align:center}
+.dqn-node h4{font-family:"Fraunces",serif;font-weight:500;margin:0 0 6px;font-size:17px}
+.dqn-node p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5}
+.dqn-arrow{display:grid;place-items:center;color:var(--phos);font-size:22px;min-width:36px;font-family:"JetBrains Mono",monospace}
+@media(max-width:700px){.dqn-arrow{transform:rotate(90deg);min-height:28px}.dqn-flow{flex-direction:column}}
+
+/* COVER PAGE */
+.parcours{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:42px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.parcours .step{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted)}
+.parcours .step.lit{border-color:var(--phos);color:var(--phos);box-shadow:0 0 0 1px rgba(159,239,0,.25) inset}
+.parcours .sep{color:var(--faint)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:44px;max-width:700px}
+.meta .m{border-left:2px solid var(--line);padding-left:14px}
+.meta .mk{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+.meta .mv{font-family:"Fraunces",serif;font-size:17px;color:var(--ink);margin-top:3px;border-bottom:1px dashed var(--line);outline:none;cursor:text;min-height:24px;transition:border-color .2s}
+.meta .mv:empty::before{content:attr(data-ph);color:var(--faint);font-style:italic}
+.meta .mv:focus{border-color:var(--phos)}
+
+/* Q-LEARNING -> DQN BRIDGE */
+.bridge{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch;margin-top:36px}
+@media(max-width:760px){.bridge{grid-template-columns:1fr}.bridge .barrow{transform:rotate(90deg);min-height:34px}}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
+.bcard.old{border-top:3px solid var(--faint)}
+.bcard.new{border-top:3px solid var(--phos)}
+.bcard .htag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.bcard.new .htag{color:var(--phos)}
+.bcard h3{font-family:"Fraunces",serif;font-weight:500;font-size:22px;margin:0 0 16px}
+.bcard ul{margin:14px 0 0;padding:0;list-style:none}
+.bcard li{font-size:13.5px;color:var(--muted);line-height:1.55;padding-left:20px;position:relative;margin-bottom:8px}
+.bcard li::before{content:"–";position:absolute;left:0;color:var(--faint)}
+.barrow{display:grid;place-items:center;font-family:"JetBrains Mono",monospace;color:var(--phos);font-size:26px}
+.qtab{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:3px;font-family:"JetBrains Mono",monospace;font-size:11px}
+.qtab .h{color:var(--faint);padding:5px 4px;text-align:center}
+.qtab .rh{color:var(--muted);padding:5px 6px;display:flex;align-items:center}
+.qtab .cl{background:var(--bg);border-radius:4px;padding:6px 4px;text-align:center;color:var(--ink)}
+.qtab .cl.max{background:rgba(159,239,0,.14);color:var(--phos);font-weight:700}
+.mininet{width:100%;height:auto;display:block;margin-top:2px}
+
+/* DEEP DETAIL + EXAMPLE + PSEUDOCODE */
+.deep{margin-top:30px;max-width:720px}
+.deep .sub{font-family:"Fraunces",serif;font-size:23px;font-weight:500;color:var(--ink);margin:26px 0 8px}
+.deep p{color:var(--muted);font-size:15.5px;line-height:1.72;margin:0 0 14px}
+.deep p b{color:var(--ink)}
+.deep ul{margin:0 0 14px;padding-left:0;list-style:none}
+.deep li{color:var(--muted);font-size:15px;line-height:1.65;padding-left:24px;position:relative;margin-bottom:9px}
+.deep li::before{content:"▸";position:absolute;left:0;color:var(--phos);font-family:"JetBrains Mono",monospace}
+.deep li b{color:var(--ink)}
+.example{background:linear-gradient(180deg,rgba(76,201,240,.06),transparent);border:1px solid var(--line);border-left:3px solid var(--cool);border-radius:12px;padding:20px 24px;margin:26px 0}
+.example .etag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cool);margin-bottom:10px}
+.example h4{font-family:"Fraunces",serif;font-weight:500;font-size:20px;margin:0 0 10px}
+.example p{color:var(--muted);font-size:14.5px;margin:0 0 10px;line-height:1.62}
+.example p:last-child{margin-bottom:0}
+.example b{color:var(--ink)}
+.example .num{font-family:"JetBrains Mono",monospace;color:var(--phos);font-weight:700}
+.pseudo{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.85;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:22px 0 0;overflow-x:auto;color:var(--muted);white-space:pre;tab-size:2}
+.pseudo .ttl{display:block;color:var(--ink);font-weight:700;margin-bottom:10px;letter-spacing:.5px;font-size:12px;text-transform:uppercase}
+.pseudo .kw{color:var(--mag)}.pseudo .fn{color:var(--cool)}.pseudo .cm{color:var(--faint);font-style:italic}.pseudo .hl{color:var(--phos)}.pseudo .n{color:var(--gold)}
+
+/* COMPARISON TABLE */
+.tbl-scroll{overflow-x:auto;margin-top:36px;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;padding:15px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);background:var(--bg2);position:sticky;top:0}
+tbody th{font-family:"Fraunces",serif;font-weight:500;font-size:18px;white-space:nowrap}
+tbody tr:hover{background:var(--surface)}
+td{color:var(--muted)}
+.fam{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:10.5px;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+.fam.v{background:rgba(159,239,0,.12);color:var(--phos)}
+.fam.p{background:rgba(76,201,240,.12);color:var(--cool)}
+.fam.ac{background:rgba(255,182,39,.12);color:var(--gold)}
+.dot3{font-family:"JetBrains Mono",monospace;letter-spacing:2px}
+.dot3.hi{color:var(--phos)}.dot3.mid{color:var(--gold)}.dot3.lo{color:var(--danger)}
+
+footer{border-top:1px solid var(--line);padding:50px 0 70px;margin-top:40px}
+.foot-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+.foot-in p{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--faint);margin:0}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand">▮ DRL<span></span></div>
+    <div class="nav-links">
+      <a href="#boucle">la boucle</a>
+      <a href="#concepts">concepts</a>
+      <a href="#bandit">exploration</a>
+      <a href="#bridge">q → dqn</a>
+      <a href="#dqn">dqn </a>
+      <a href="#actorcritic">actor-critic </a>
+      <a href="#ppo">ppo </a>
+      <a href="#compare">comparatif</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO / PAGE DE GARDE -->
+  <header class="hero">
+    <div class="tag"><span class="dot"></span>cours · apprentissage par renforcement profond</div>
+    <h1>Deep Reinforcement<br><em>Learning.</em></h1>
+    <p class="lede">Du <b style="color:var(--ink)">Q-learning</b> au <b style="color:var(--ink)">Deep Q-Network</b>, puis à l'<b style="color:var(--ink)">Actor-Critic</b> et à <b style="color:var(--ink)">PPO</b> — une exploration des algorithmes qui apprennent par essais, erreurs et récompenses.</p>
+    <div class="parcours">
+      <span class="step">Q-learning</span><span class="sep">→</span>
+      <span class="step lit">DQN</span><span class="sep">→</span>
+      <span class="step lit">Actor-Critic</span><span class="sep">→</span>
+      <span class="step lit">PPO</span>
+    </div>
+    <div class="meta">
+      <div class="m"><div class="mk">Module</div><div class="mv" contenteditable="true" data-ph="DRL"></div></div>
+      <div class="m"><div class="mk">Réalisé par</div><div class="mv" contenteditable="true" data-ph="Camara Nouha"></div></div>
+      <div class="m"><div class="mk">Encadré par</div><div class="mv" contenteditable="true" data-ph="Mr. Khalifa"></div></div>
+      <div class="m"><div class="mk">Date</div><div class="mv" contenteditable="true" data-ph="29/05/2026"></div></div>
+    </div>
+  </header>
+
+  <!-- BOUCLE -->
+  <section id="boucle" class="reveal">
+    <div class="kicker">fondations · 01</div>
+    <h2>La boucle <em>agent ⇄ environnement</em></h2>
+    <p class="sec-lede">Tout le RL tient dans une idée : un <b style="color:var(--ink)">agent</b> observe un <b style="color:var(--ink)">état</b>, choisit une <b style="color:var(--ink)">action</b>, et l'environnement renvoie un nouvel état et une <b style="color:var(--ink)">récompense</b>. Le but : maximiser le total des récompenses futures.</p>
+    <div class="loop-wrap panel">
+      <svg id="loopSvg" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8a96a6"/></marker></defs>
+        <rect x="60" y="120" width="200" height="80" rx="14" fill="#161d28" stroke="#9fef00" stroke-width="1.5"/>
+        <text x="160" y="155" text-anchor="middle" fill="#9fef00" font-family="Fraunces,serif" font-size="26">Agent</text>
+        <text x="160" y="178" text-anchor="middle" fill="#8a96a6" font-family="JetBrains Mono,monospace" font-size="11">politique π(a|s)</text>
+        <rect x="440" y="120" width="200" height="80" rx="14" fill="#161d28" stroke="#4cc9f0" stroke-width="1.5"/>
+        <text x="540" y="155" text-anchor="middle" fill="#4cc9f0" font-family="Fraunces,serif" font-size="26">Environnement</text>
+        <text x="540" y="178" text-anchor="middle" fill="#8a96a6" font-family="JetBrains Mono,monospace" font-size="11">dynamique du monde</text>
+        <path id="pathAction" d="M260,140 C340,90 380,90 440,140" fill="none" stroke="#586374" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="350" y="78" text-anchor="middle" fill="#ffb627" font-family="JetBrains Mono,monospace" font-size="13">action aₜ</text>
+        <path id="pathState" d="M440,180 C360,232 340,232 260,180" fill="none" stroke="#586374" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="350" y="252" text-anchor="middle" fill="#9fef00" font-family="JetBrains Mono,monospace" font-size="13">état sₜ₊₁ , récompense rₜ₊₁</text>
+        <circle id="pulseA" r="6" fill="#ffb627"/><circle id="pulseS" r="6" fill="#9fef00"/>
+      </svg>
+      <div class="loop-cap">Retour à maximiser : &nbsp;<b>Gₜ = rₜ₊₁ + γ·rₜ₊₂ + γ²·rₜ₊₃ + …</b></div>
+    </div>
+  </section>
+
+  <!-- CONCEPTS -->
+  <section id="concepts" class="reveal">
+    <div class="kicker">fondations · 02</div>
+    <h2>Le <em>vocabulaire</em> essentiel</h2>
+    <p class="sec-lede">Cinq mots qui reviennent dans tous les algorithmes, de DQN à PPO.</p>
+    <div class="grid-cards">
+      <div class="card"><div class="ico">S</div><h3>État</h3><p>La situation perçue par l'agent : pixels, capteurs, position. C'est l'entrée du réseau.</p><div class="term">state · sₜ</div></div>
+      <div class="card"><div class="ico">A</div><h3>Action</h3><p>Ce que l'agent peut faire : discret (gauche/droite) ou continu (couple moteur).</p><div class="term">action · aₜ</div></div>
+      <div class="card"><div class="ico">R</div><h3>Récompense</h3><p>Le seul signal de supervision. Aucune étiquette : juste un score scalaire.</p><div class="term">reward · rₜ</div></div>
+      <div class="card"><div class="ico">π</div><h3>Politique</h3><p>La stratégie : pour chaque état, quelle action (ou probabilité d'action). C'est ce que PPO optimise.</p><div class="term">policy · π(a|s)</div></div>
+      <div class="card"><div class="ico">V</div><h3>Valeur</h3><p>« Combien vaut » un état sur le long terme. C'est ce que le Critic et DQN estiment.</p><div class="term">value · V(s), Q(s,a)</div></div>
+    </div>
+  </section>
+
+  <!-- BANDIT -->
+  <section id="bandit" class="reveal">
+    <div class="kicker">fondations · 03 </div>
+    <h2>Exploration <em>vs</em> exploitation</h2>
+    <p class="sec-lede">Le dilemme fondateur. Quatre machines aux gains inconnus : rejouer la meilleure connue ou en tester d'autres ? Le paramètre <b style="color:var(--phos)">ε</b> arbitre — on le retrouvera dans DQN.</p>
+    <div class="panel" style="margin-top:32px">
+      <div class="bandit" id="banditRow"></div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-top:22px;align-items:flex-end">
+        <div class="slider-row" style="min-width:260px;flex:1">
+          <label>ε &mdash; taux d'exploration <b id="epsVal">0.10</b></label>
+          <input type="range" id="epsSlider" min="0" max="1" step="0.01" value="0.10">
+          <div class="note" style="margin-top:4px">ε=0 : toujours exploiter (risque de blocage) · ε=1 : tirer au hasard</div>
+        </div>
+        <div class="controls">
+          <button id="bPull1">Tirer ×1</button>
+          <button id="bPull50" class="primary">Tirer ×50</button>
+          <button id="bAuto">▶ Auto</button>
+          <button id="bReveal">Révéler</button>
+          <button id="bReset">Reset</button>
+        </div>
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-top:20px">
+        <div class="stat"><div class="v ph" id="bTotal">0</div><div class="k">tirages</div></div>
+        <div class="stat"><div class="v pos" id="bReward">0.00</div><div class="k">récompense totale</div></div>
+        <div class="stat"><div class="v cool" id="bOpt">0%</div><div class="k">% choix optimal</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DE Q-LEARNING AU DQN -->
+  <section id="bridge" class="reveal">
+    <div class="kicker">transition · 04</div>
+    <h2>De <em>Q-learning</em> au DQN</h2>
+    <p class="sec-lede">DQN n'invente pas une nouvelle théorie : c'est le <b style="color:var(--ink)">Q-learning</b> dont on remplace la table par un <b style="color:var(--ink)">réseau de neurones</b>. Même équation de Bellman, même idée — seul change la façon de stocker Q(s,a).</p>
+
+    <div class="bridge">
+      <div class="bcard old">
+        <div class="htag">avant · tabulaire</div>
+        <h3>Q-learning</h3>
+        <div class="qtab">
+          <div class="h"></div><div class="h">a₁</div><div class="h">a₂</div><div class="h">a₃</div>
+          <div class="rh">s₁</div><div class="cl">0.2</div><div class="cl max">0.8</div><div class="cl">0.1</div>
+          <div class="rh">s₂</div><div class="cl max">0.6</div><div class="cl">0.3</div><div class="cl">0.5</div>
+          <div class="rh">s₃</div><div class="cl">0.0</div><div class="cl">0.4</div><div class="cl max">0.9</div>
+          <div class="rh">s₄</div><div class="cl max">0.7</div><div class="cl">0.2</div><div class="cl">0.6</div>
+        </div>
+        <ul>
+          <li>Une <b>case mémoire</b> par couple (état, action)</li>
+          <li>Action choisie = la plus grande valeur de la ligne</li>
+          <li>Impossible si les états sont innombrables (pixels, capteurs continus)</li>
+        </ul>
+      </div>
+
+      <div class="barrow">→</div>
+
+      <div class="bcard new">
+        <div class="htag">après · profond</div>
+        <h3>Deep Q-Network</h3>
+        <svg class="mininet" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#2c3a4d" stroke-width="1">
+            <line x1="40" y1="40" x2="130" y2="35"/><line x1="40" y1="40" x2="130" y2="75"/><line x1="40" y1="40" x2="130" y2="115"/>
+            <line x1="40" y1="110" x2="130" y2="35"/><line x1="40" y1="110" x2="130" y2="75"/><line x1="40" y1="110" x2="130" y2="115"/>
+            <line x1="130" y1="35" x2="220" y2="55"/><line x1="130" y1="35" x2="220" y2="95"/>
+            <line x1="130" y1="75" x2="220" y2="55"/><line x1="130" y1="75" x2="220" y2="95"/>
+            <line x1="130" y1="115" x2="220" y2="55"/><line x1="130" y1="115" x2="220" y2="95"/>
+          </g>
+          <g>
+            <circle cx="40" cy="40" r="8" fill="#161d28" stroke="#4cc9f0" stroke-width="1.4"/>
+            <circle cx="40" cy="110" r="8" fill="#161d28" stroke="#4cc9f0" stroke-width="1.4"/>
+            <circle cx="130" cy="35" r="8" fill="#161d28" stroke="#8a96a6"/>
+            <circle cx="130" cy="75" r="8" fill="#161d28" stroke="#8a96a6"/>
+            <circle cx="130" cy="115" r="8" fill="#161d28" stroke="#8a96a6"/>
+            <circle cx="220" cy="55" r="9" fill="rgba(159,239,0,.5)" stroke="#9fef00" stroke-width="1.4"/>
+            <circle cx="220" cy="95" r="9" fill="rgba(159,239,0,.5)" stroke="#9fef00" stroke-width="1.4"/>
+          </g>
+          <text x="40" y="135" fill="#586374" font-size="9" text-anchor="middle" font-family="JetBrains Mono,monospace">état s</text>
+          <text x="220" y="38" fill="#9fef00" font-size="9" text-anchor="middle" font-family="JetBrains Mono,monospace">Q(s,·)</text>
+        </svg>
+        <ul>
+          <li>Le réseau <b>calcule</b> Q(s,a) au lieu de le stocker</li>
+          <li>Généralise : un état jamais vu reçoit quand même une estimation</li>
+          <li>Gère des espaces d'états gigantesques (images, signaux)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep">
+      <div class="sub">Ce qui reste identique, ce qui change</div>
+      <ul>
+        <li><b>Identique — la cible de Bellman :</b> on vise toujours <span class="mono">r + γ·max Q(s′,·)</span>. L'objectif d'apprentissage est exactement le même.</li>
+        <li><b>Identique — ε-greedy :</b> on explore avec proba ε, on exploite sinon. Hérité tel quel.</li>
+        <li><b>Change — le stockage :</b> la table Q[s][a] devient un réseau Q(s,a ; θ) de paramètres θ.</li>
+        <li><b>Change — la mise à jour :</b> au lieu d'écrire dans une case, on fait une <b>descente de gradient</b> pour rapprocher la sortie du réseau de la cible de Bellman.</li>
+        <li><b>S'ajoute — la stabilité :</b> comme le réseau est sensible, DQN introduit le <b>replay buffer</b> et le <b>réseau cible</b> (détaillés juste après).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DQN -->
+  <section id="dqn" class="reveal">
+    <div class="kicker">algorithme · 05 </div>
+    <h2>DQN — <em>le réseau qui évalue</em></h2>
+    <p class="sec-lede">Un réseau prend l'état (ici 4 capteurs d'un pendule type CartPole) et sort un <b style="color:var(--phos)">Q-value par action</b>. L'agent choisit l'argmax. Bougez les capteurs, puis cliquez <b style="color:var(--ink)">Propager</b> : le signal traverse vraiment les couches, chaque neurone s'allume selon son activation.</p>
+
+    <div class="netlab">
+      <div class="net-box">
+        <svg id="dqnSvg" viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="legend">
+          <span><i style="background:#9fef00"></i>poids / activation positive</span>
+          <span><i style="background:#ff4d6d"></i>négative</span>
+          <span><i style="background:#4cc9f0"></i>impulsion (forward pass)</span>
+        </div>
+      </div>
+      <div class="net-side">
+        <div class="controls">
+          <button id="dqnProp" class="primary">▶ Propager</button>
+          <button id="dqnRand">État aléatoire</button>
+        </div>
+        <div class="slider-row"><label>position du chariot <b id="d0v">0.0</b></label><input type="range" id="d0" min="-1" max="1" step="0.05" value="0.1"></div>
+        <div class="slider-row"><label>vitesse <b id="d1v">0.0</b></label><input type="range" id="d1" min="-1" max="1" step="0.05" value="-0.3"></div>
+        <div class="slider-row"><label>angle du mât <b id="d2v">0.0</b></label><input type="range" id="d2" min="-1" max="1" step="0.05" value="0.5"></div>
+        <div class="slider-row"><label>vitesse angulaire <b id="d3v">0.0</b></label><input type="range" id="d3" min="-1" max="1" step="0.05" value="-0.2"></div>
+        <div class="qout">
+          <div class="qcell" id="qGauche"><div class="lab">← Q gauche</div><div class="val">—</div></div>
+          <div class="qcell" id="qDroite"><div class="lab">Q droite →</div><div class="val">—</div></div>
+        </div>
+        <div class="eqn"><b>perte DQN</b> (erreur de Bellman) :<br>L = ( <span class="g">r</span> + <span class="m">γ</span>·max Q<sub>cible</sub>(s′,·) − Q(s,a) )²</div>
+      </div>
+    </div>
+
+    <div class="dqn-flow">
+      <div class="dqn-node" style="border-color:var(--cool)"><h4>↺ Replay buffer</h4><p>On stocke les transitions vécues et on les rejoue en lots aléatoires pour casser les corrélations.</p></div>
+      <div class="dqn-arrow">+</div>
+      <div class="dqn-node" style="border-color:var(--gold)"><h4>⊡ Réseau cible</h4><p>Une copie figée du réseau sert de cible stable, pour ne pas « courir après sa propre queue ».</p></div>
+      <div class="dqn-arrow">→</div>
+      <div class="dqn-node" style="border-color:var(--phos)"><h4>∇ Descente de gradient</h4><p>On minimise l'erreur de Bellman par rétropropagation. C'est l'entraînement.</p></div>
+    </div>
+    <p class="note">Limite clé : argmax ⇒ DQN ne gère que des actions <b>discrètes</b>. Pour le continu (couple d'un moteur), il faut passer aux méthodes de politique → Actor-Critic.</p>
+  </section>
+
+  <!-- ACTOR-CRITIC -->
+  <section id="actorcritic" class="reveal">
+    <div class="kicker gold">algorithme · 06 </div>
+    <h2>Actor-Critic — <em>agir & juger</em></h2>
+    <p class="sec-lede">Deux têtes sur un tronc partagé. L'<b style="color:var(--gold)">Actor</b> sort une distribution de probabilités sur les actions (la politique). Le <b style="color:var(--cool)">Critic</b> sort la valeur V(s) de l'état. Le Critic dit à l'Actor s'il a fait mieux ou moins bien que prévu — c'est l'<b style="color:var(--ink)">avantage</b>.</p>
+
+    <div class="netlab">
+      <div class="net-box">
+        <svg id="acSvg" viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="legend">
+          <span><i style="background:#ffb627"></i>tête Actor (politique)</span>
+          <span><i style="background:#4cc9f0"></i>tête Critic (valeur)</span>
+          <span><i style="background:#4cc9f0"></i>impulsion</span>
+        </div>
+      </div>
+      <div class="net-side">
+        <div class="controls">
+          <button id="acProp" class="primary">▶ Propager</button>
+          <button id="acRand">État aléatoire</button>
+        </div>
+        <div class="slider-row"><label>capteur 1 <b id="a0v">0.0</b></label><input type="range" id="a0" min="-1" max="1" step="0.05" value="0.4"></div>
+        <div class="slider-row"><label>capteur 2 <b id="a1v">0.0</b></label><input type="range" id="a1" min="-1" max="1" step="0.05" value="-0.2"></div>
+        <div class="slider-row"><label>capteur 3 <b id="a2v">0.0</b></label><input type="range" id="a2" min="-1" max="1" step="0.05" value="0.6"></div>
+        <div>
+          <div class="note" style="margin:0 0 8px;color:var(--gold)">ACTOR · π(a|s)</div>
+          <div class="probs" id="acProbs"></div>
+        </div>
+        <div class="critic-box"><div class="lab">CRITIC · V(s)</div><div class="val" id="acV">—</div></div>
+        <div class="eqn"><b>avantage</b> &nbsp;A = <span class="g">r</span> + <span class="m">γ</span>·<span class="c">V(s′)</span> − <span class="c">V(s)</span><br>L'Actor renforce les actions où <b>A &gt; 0</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PPO -->
+  <section id="ppo" class="reveal">
+    <div class="kicker mag">algorithme · 07 </div>
+    <h2>PPO — <em>des pas mesurés</em></h2>
+
+    <p class="sec-lede">PPO est un Actor-Critic qui se protège des mises à jour trop brutales. Son idée : on mesure le <b style="color:var(--ink)">ratio</b> r(θ) = π_nouvelle / π_ancienne, et on le <b style="color:var(--ink)">clippe</b> à [1−ε, 1+ε]. Tant qu'on reste dans la fenêtre, on apprend ; au-delà, l'objectif devient plat → plus de gradient → la politique ne « saute » pas.</p>
+
+    <div class="ppo-grid">
+      <div class="ppo-canvas-box">
+        <canvas id="ppoCanvas" width="640" height="420"></canvas>
+        <div class="ppo-legend">
+          <span><i class="dash"></i>objectif non clippé r·A</span>
+          <span><i style="background:#9fef00"></i>objectif PPO (clippé)</span>
+          <span><i style="background:#c77dff;opacity:.5"></i>fenêtre [1−ε, 1+ε]</span>
+        </div>
+      </div>
+      <div class="net-side">
+        <div class="slider-row"><label>ε &mdash; clipping <b id="ppoEpsV">0.20</b></label><input type="range" id="ppoEps" min="0.05" max="0.5" step="0.01" value="0.2"></div>
+        <div class="slider-row"><label>avantage A <b id="ppoAV">+0.60</b></label><input type="range" id="ppoA" min="-1" max="1" step="0.05" value="0.6"></div>
+        <div class="eqn"><b>L<sup>CLIP</sup></b> = min(<br>&nbsp;&nbsp;r·<span class="g">A</span> ,<br>&nbsp;&nbsp;clip(r, 1−<span class="m">ε</span>, 1+<span class="m">ε</span>)·<span class="g">A</span><br>)</div>
+        <p class="note" style="margin-top:4px">Avantage <b style="color:var(--gold)">positif</b> : on encourage l'action, mais le gain est plafonné dès r &gt; 1+ε.<br>Avantage <b style="color:var(--danger)">négatif</b> : on décourage l'action, plancher à r &lt; 1−ε.<br>Résultat : entraînement <b>stable</b>, robuste, peu de réglages. C'est l'algo par défaut d'OpenAI.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARAISON -->
+  <section id="compare" class="reveal">
+    <div class="kicker cool">synthèse · 08</div>
+    <h2>Le <em>comparatif</em></h2>
+    <p class="sec-lede">Quatre approches côte à côte. Aucune n'est « la meilleure » dans l'absolu — tout dépend de l'espace d'actions, du budget d'échantillons et du besoin de stabilité.</p>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Algorithme</th><th>Famille</th><th>Actions</th><th>Politique</th><th>Idée clé</th><th>Stabilité</th><th>Efficacité éch.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Q-Learning</th>
+            <td><span class="fam v">valeur</span></td>
+            <td>discrètes</td>
+            <td>off-policy</td>
+            <td>Table Q mise à jour par Bellman</td>
+            <td><span class="dot3 hi">●●●</span></td>
+            <td><span class="dot3 mid">●●○</span></td>
+          </tr>
+          <tr>
+            <th>DQN</th>
+            <td><span class="fam v">valeur</span></td>
+            <td>discrètes</td>
+            <td>off-policy</td>
+            <td>Q approximé par réseau + replay + cible</td>
+            <td><span class="dot3 mid">●●○</span></td>
+            <td><span class="dot3 hi">●●●</span></td>
+          </tr>
+          <tr>
+            <th>Actor-Critic</th>
+            <td><span class="fam ac">acteur-critique</span></td>
+            <td>discrètes &amp; continues</td>
+            <td>on-policy</td>
+            <td>Politique guidée par l'avantage du Critic</td>
+            <td><span class="dot3 mid">●●○</span></td>
+            <td><span class="dot3 mid">●●○</span></td>
+          </tr>
+          <tr>
+            <th>PPO</th>
+            <td><span class="fam ac">acteur-critique</span></td>
+            <td>discrètes &amp; continues</td>
+            <td>on-policy</td>
+            <td>Objectif clippé → pas de mise à jour brutale</td>
+            <td><span class="dot3 hi">●●●</span></td>
+            <td><span class="dot3 mid">●●○</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-cards" style="margin-top:24px">
+      <div class="card"><div class="ico" style="background:var(--phos)">①</div><h3>Espace d'actions discret</h3><p>Jeu de plateau, navigation par cases → <b style="color:var(--ink)">DQN</b> brille, simple et efficace en échantillons.</p></div>
+      <div class="card"><div class="ico" style="background:var(--gold);color:#0a0d12">②</div><h3>Contrôle continu</h3><p>Robotique, conduite, couple moteur → <b style="color:var(--ink)">PPO</b> ou Actor-Critic, indispensables.</p></div>
+      <div class="card"><div class="ico" style="background:var(--mag);color:#0a0d12">③</div><h3>Besoin de robustesse</h3><p>Peu de temps pour régler les hyperparamètres → <b style="color:var(--ink)">PPO</b>, le choix par défaut moderne.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <p>▮ DRL — cours DRL</p>
+    <p>DQN · Actor-Critic · PPO</p>
+  </div>
+</footer>
+
+<script>
+/* REVEAL */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* LOOP pulses */
+(function(){
+  const pa=document.getElementById('pathAction'),ps=document.getElementById('pathState');
+  const ca=document.getElementById('pulseA'),cs=document.getElementById('pulseS');
+  const la=pa.getTotalLength(),ls=ps.getTotalLength();let t=0;
+  (function f(){t=(t+0.004)%1;
+    let p=pa.getPointAtLength(t*la);ca.setAttribute('cx',p.x);ca.setAttribute('cy',p.y);
+    ca.setAttribute('opacity', t<.5?(t*2):(2-t*2));
+    let q=ps.getPointAtLength(((t+.5)%1)*ls);cs.setAttribute('cx',q.x);cs.setAttribute('cy',q.y);
+    let tt=(t+.5)%1;cs.setAttribute('opacity', tt<.5?(tt*2):(2-tt*2));
+    requestAnimationFrame(f);})();
+})();
+
+/* BANDIT */
+(function(){
+  const N=4;let trueMean,Q,counts,total,reward,optPulls,optimalArm,auto=null,revealed=false;
+  const row=document.getElementById('banditRow');
+  const epsSlider=document.getElementById('epsSlider'),epsVal=document.getElementById('epsVal');
+  function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function build(){row.innerHTML='';for(let i=0;i<N;i++){const m=document.createElement('div');m.className='machine';m.id='m'+i;m.innerHTML=`<div class="name">machine ${i+1}</div><div class="bar-track"><div class="true-mark" id="t${i}"></div><div class="bar-fill" id="f${i}" style="height:0%"></div></div><div class="est" id="e${i}">—</div><div class="pulls" id="p${i}">0 tirages</div>`;row.appendChild(m);}}
+  function reset(){trueMean=[];for(let i=0;i<N;i++)trueMean.push(0.2+Math.random()*0.7);optimalArm=trueMean.indexOf(Math.max(...trueMean));Q=new Array(N).fill(0);counts=new Array(N).fill(0);total=0;reward=0;optPulls=0;revealed=false;render();}
+  function pull(){const eps=parseFloat(epsSlider.value);let a;if(Math.random()<eps||total<N){a=Math.floor(Math.random()*N);}else{a=Q.indexOf(Math.max(...Q));}const r=Math.max(0,Math.min(1,trueMean[a]+gauss()*0.12));counts[a]++;Q[a]+=(r-Q[a])/counts[a];total++;reward+=r;if(a===optimalArm)optPulls++;render();}
+  function render(){for(let i=0;i<N;i++){document.getElementById('f'+i).style.height=(Q[i]*100)+'%';document.getElementById('e'+i).textContent=counts[i]?Q[i].toFixed(2):'—';document.getElementById('p'+i).textContent=counts[i]+' tirages';const mk=document.getElementById('t'+i);mk.style.bottom=(trueMean[i]*100)+'%';mk.classList.toggle('show',revealed);document.getElementById('m'+i).classList.toggle('best',revealed&&i===optimalArm);}document.getElementById('bTotal').textContent=total;document.getElementById('bReward').textContent=reward.toFixed(2);document.getElementById('bOpt').textContent=total?Math.round(optPulls/total*100)+'%':'0%';}
+  epsSlider.oninput=()=>epsVal.textContent=parseFloat(epsSlider.value).toFixed(2);
+  document.getElementById('bPull1').onclick=pull;
+  document.getElementById('bPull50').onclick=()=>{for(let i=0;i<50;i++)pull();};
+  document.getElementById('bReveal').onclick=()=>{revealed=!revealed;render();};
+  document.getElementById('bReset').onclick=reset;
+  document.getElementById('bAuto').onclick=function(){if(auto){clearInterval(auto);auto=null;this.textContent='▶ Auto';this.classList.remove('primary');}else{auto=setInterval(pull,90);this.textContent='⏸ Stop';this.classList.add('primary');}};
+  build();reset();
+})();
+
+/* ====== SHARED NEURAL-NET ENGINE ====== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function relu(x){return x>0?x:0;}
+function makeLayer(rng,nin,nout){const W=[],b=[];for(let o=0;o<nout;o++){const row=[];for(let i=0;i<nin;i++)row.push((rng()*2-1)*1.1);W.push(row);b.push((rng()*2-1)*0.4);}return{W,b};}
+function dense(a,L,act){const z=L.W.map((row,o)=>row.reduce((s,w,i)=>s+w*a[i],0)+L.b[o]);return z.map(act);}
+function softmax(z){const m=Math.max(...z);const e=z.map(v=>Math.exp(v-m));const s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s);}
+
+// Generic SVG net renderer. spec = {sizes:[...], labelsIn, headSplit?} ; returns helpers
+function NetViz(svg, columns){
+  // columns: array of {x, neurons:[{y, group}], }  built by caller
+  const SVGNS='http://www.w3.org/2000/svg';
+  let edges=[]; // {line, x1,y1,x2,y2, from:colIdx, weight}
+  function clear(){while(svg.firstChild)svg.removeChild(svg.firstChild);edges=[];}
+  function line(x1,y1,x2,y2,stroke,w){const l=document.createElementNS(SVGNS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke',stroke);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');svg.appendChild(l);return l;}
+  function circle(x,y,r,fill,stroke){const c=document.createElementNS(SVGNS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('fill',fill);if(stroke){c.setAttribute('stroke',stroke);c.setAttribute('stroke-width',1.4);}svg.appendChild(c);return c;}
+  function text(x,y,str,fill,size,anchor){const t=document.createElementNS(SVGNS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('fill',fill);t.setAttribute('font-size',size||11);t.setAttribute('text-anchor',anchor||'middle');t.setAttribute('font-family','JetBrains Mono, monospace');t.textContent=str;svg.appendChild(t);return t;}
+  return {svg,clear,line,circle,text,edges,SVGNS};
+}
+
+function colorFor(v){ // signed magnitude → green/red with alpha by |v|
+  const a=Math.min(1,Math.abs(v)/1.6+0.12);
+  return v>=0?`rgba(159,239,0,${a})`:`rgba(255,77,109,${a})`;
+}
+function animatePulses(viz,fromY,toY,fromX,toX,delay,dur,color){
+  const c=viz.circle(fromX,fromY,3.2,color||'#4cc9f0',null);
+  c.setAttribute('opacity','0');
+  const start=performance.now()+delay;
+  function step(now){
+    const t=(now-start)/dur;
+    if(t<0){requestAnimationFrame(step);return;}
+    if(t>=1){c.remove();return;}
+    c.setAttribute('cx',fromX+(toX-fromX)*t);
+    c.setAttribute('cy',fromY+(toY-fromY)*t);
+    c.setAttribute('opacity', t<.15?(t/.15):(t>.85?((1-t)/.15):1));
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ====== DQN NET ====== */
+(function(){
+  const svg=document.getElementById('dqnSvg');
+  const viz=NetViz(svg);
+  const rng=mulberry32(20240531);
+  const L1=makeLayer(rng,4,6),L2=makeLayer(rng,6,6),L3=makeLayer(rng,6,2);
+  const sizes=[4,6,6,2];
+  const W=720,H=380, colX=[90,270,450,630];
+  // neuron y positions per column
+  function ys(n){const gap=Math.min(54,(H-90)/(n-1||1));const top=H/2-gap*(n-1)/2;return Array.from({length:n},(_,i)=>top+i*gap);}
+  const colYs=sizes.map(ys);
+  const inLabels=['pos','vit','ang','ω'];
+  const sliders=[document.getElementById('d0'),document.getElementById('d1'),document.getElementById('d2'),document.getElementById('d3')];
+  const valSpans=['d0v','d1v','d2v','d3v'].map(id=>document.getElementById(id));
+  let edgeRefs=[]; let neuronRefs=[];
+
+  function buildStatic(acts){
+    viz.clear(); edgeRefs=[]; neuronRefs=[];
+    // edges
+    const layerW=[L1.W,L2.W,L3.W];
+    for(let c=0;c<3;c++){
+      const lw=layerW[c]; const setE=[];
+      for(let o=0;o<sizes[c+1];o++)for(let i=0;i<sizes[c];i++){
+        const w=lw[o][i];
+        const l=viz.line(colX[c],colYs[c][i],colX[c+1],colYs[c+1][o],colorFor(w),Math.min(2.4,0.3+Math.abs(w)*0.9));
+        setE.push({l,x1:colX[c],y1:colYs[c][i],x2:colX[c+1],y2:colYs[c+1][o]});
+      }
+      edgeRefs.push(setE);
+    }
+    // neurons
+    for(let c=0;c<sizes.length;c++){
+      const set=[];
+      for(let i=0;i<sizes[c];i++){
+        const a=acts[c][i];
+        const r=8+Math.min(11,Math.abs(a)*7);
+        const cir=viz.circle(colX[c],colYs[c][i],r,colorFor(a),'#222c3a');
+        set.push(cir);
+      }
+      neuronRefs.push(set);
+    }
+    // labels
+    inLabels.forEach((t,i)=>viz.text(colX[0],colYs[0][i]+3.5,'',''));
+    inLabels.forEach((t,i)=>viz.text(colX[0]-58,colYs[0][i]+4,t,'#8a96a6',11,'middle'));
+    viz.text(colX[3]+52,colYs[3][0]+4,'Q←','#9fef00',12,'middle');
+    viz.text(colX[3]+52,colYs[3][1]+4,'Q→','#9fef00',12,'middle');
+    viz.text(colX[1],38,'couche cachée','#586374',10);
+    viz.text(colX[2],38,'couche cachée','#586374',10);
+    viz.text(colX[0],38,'état','#586374',10);
+    viz.text(colX[3],38,'sortie','#586374',10);
+  }
+  function forward(){
+    const x=sliders.map(s=>parseFloat(s.value));
+    const a1=dense(x,L1,relu),a2=dense(a1,L2,relu),q=dense(a2,L3,v=>v);
+    return {acts:[x,a1,a2,q],q};
+  }
+  function update(animate){
+    const {acts,q}=forward();
+    buildStatic(acts);
+    const g=document.getElementById('qGauche'),d=document.getElementById('qDroite');
+    g.querySelector('.val').textContent=q[0].toFixed(2);
+    d.querySelector('.val').textContent=q[1].toFixed(2);
+    const win=q[0]>=q[1];
+    g.classList.toggle('win',win);d.classList.toggle('win',!win);
+    if(animate){
+      for(let c=0;c<3;c++){
+        edgeRefs[c].forEach((e,k)=>{ if(k%3===0||sizes[c]<=4) animatePulses(viz,e.y1,e.y2,e.x1,e.x2,c*420+Math.random()*120,520,'#4cc9f0'); });
+      }
+    }
+  }
+  sliders.forEach((s,i)=>s.oninput=()=>{valSpans[i].textContent=parseFloat(s.value).toFixed(1);update(false);});
+  document.getElementById('dqnProp').onclick=()=>update(true);
+  document.getElementById('dqnRand').onclick=()=>{sliders.forEach((s,i)=>{s.value=(Math.random()*2-1).toFixed(2);valSpans[i].textContent=parseFloat(s.value).toFixed(1);});update(true);};
+  update(false);
+})();
+
+/* ====== ACTOR-CRITIC NET ====== */
+(function(){
+  const svg=document.getElementById('acSvg');
+  const viz=NetViz(svg);
+  const rng=mulberry32(77123);
+  const Ls=makeLayer(rng,3,6);          // shared trunk
+  const La=makeLayer(rng,6,3);          // actor head -> 3 logits
+  const Lc=makeLayer(rng,6,1);          // critic head -> V
+  const W=720,H=380;
+  const xIn=90,xHid=320,xHead=600;
+  function ys(n,cy,gap){const top=cy-gap*(n-1)/2;return Array.from({length:n},(_,i)=>top+i*gap);}
+  const yIn=ys(3,H/2,64), yHid=ys(6,H/2,46), yAct=ys(3,150,54), yCrit=[300];
+  const sliders=[document.getElementById('a0'),document.getElementById('a1'),document.getElementById('a2')];
+  const valSpans=['a0v','a1v','a2v'].map(id=>document.getElementById(id));
+  const actLabels=['gauche','rester','droite'];
+  let eIn=[],eA=[],eC=[];
+
+  function buildStatic(x,h){
+    viz.clear();eIn=[];eA=[];eC=[];
+    // input->hidden
+    for(let o=0;o<6;o++)for(let i=0;i<3;i++){const w=Ls.W[o][i];const l=viz.line(xIn,yIn[i],xHid,yHid[o],colorFor(w),Math.min(2.4,0.3+Math.abs(w)*0.9));eIn.push({l,x1:xIn,y1:yIn[i],x2:xHid,y2:yHid[o]});}
+    // hidden->actor
+    for(let o=0;o<3;o++)for(let i=0;i<6;i++){const w=La.W[o][i];const l=viz.line(xHid,yHid[i],xHead,yAct[o],`rgba(255,182,39,${Math.min(.9,Math.abs(w)*.5+.1)})`,Math.min(2.2,0.3+Math.abs(w)*0.8));eA.push({l,x1:xHid,y1:yHid[i],x2:xHead,y2:yAct[o]});}
+    // hidden->critic
+    for(let i=0;i<6;i++){const w=Lc.W[0][i];const l=viz.line(xHid,yHid[i],xHead,yCrit[0],`rgba(76,201,240,${Math.min(.9,Math.abs(w)*.5+.1)})`,Math.min(2.2,0.3+Math.abs(w)*0.8));eC.push({l,x1:xHid,y1:yHid[i],x2:xHead,y2:yCrit[0]});}
+    // neurons input
+    x.forEach((a,i)=>viz.circle(xIn,yIn[i],8+Math.min(10,Math.abs(a)*7),colorFor(a),'#222c3a'));
+    // hidden
+    h.forEach((a,i)=>viz.circle(xHid,yHid[i],8+Math.min(10,Math.abs(a)*5),colorFor(a),'#222c3a'));
+    // actor neurons
+    yAct.forEach((yy,i)=>viz.circle(xHead,yy,11,'rgba(255,182,39,.55)','#ffb627'));
+    // critic neuron
+    viz.circle(xHead,yCrit[0],13,'rgba(76,201,240,.55)','#4cc9f0');
+    // labels
+    ['s₁','s₂','s₃'].forEach((t,i)=>viz.text(xIn-46,yIn[i]+4,t,'#8a96a6',11));
+    actLabels.forEach((t,i)=>viz.text(xHead+58,yAct[i]+4,t,'#ffb627',11,'middle'));
+    viz.text(xHead+58,yCrit[0]+4,'V(s)','#4cc9f0',12,'middle');
+    viz.text(xIn,38,'état','#586374',10);
+    viz.text(xHid,38,'tronc partagé','#586374',10);
+    viz.text(xHead,108,'ACTOR','#ffb627',11);
+    viz.text(xHead,278,'CRITIC','#4cc9f0',11);
+  }
+  function forward(){
+    const x=sliders.map(s=>parseFloat(s.value));
+    const h=dense(x,Ls,relu);
+    const logits=dense(h,La,v=>v);
+    const probs=softmax(logits);
+    const v=dense(h,Lc,v=>v)[0];
+    return {x,h,probs,v};
+  }
+  function renderProbs(probs){
+    const box=document.getElementById('acProbs');box.innerHTML='';
+    actLabels.forEach((t,i)=>{const row=document.createElement('div');row.className='prob-row';row.innerHTML=`<span class="pl">${t}</span><div class="prob-bar"><i style="width:${(probs[i]*100).toFixed(0)}%"></i></div><span class="pv">${(probs[i]*100).toFixed(0)}%</span>`;box.appendChild(row);});
+  }
+  function update(animate){
+    const {x,h,probs,v}=forward();
+    buildStatic(x,h);
+    renderProbs(probs);
+    document.getElementById('acV').textContent=v.toFixed(2);
+    if(animate){
+      eIn.forEach((e,k)=>{if(k%2===0)animatePulses(viz,e.y1,e.y2,e.x1,e.x2,Math.random()*120,520,'#4cc9f0');});
+      eA.forEach((e,k)=>{if(k%2===0)animatePulses(viz,e.y1,e.y2,e.x1,e.x2,560+Math.random()*120,520,'#ffb627');});
+      eC.forEach((e)=>{animatePulses(viz,e.y1,e.y2,e.x1,e.x2,560+Math.random()*120,520,'#4cc9f0');});
+    }
+  }
+  sliders.forEach((s,i)=>s.oninput=()=>{valSpans[i].textContent=parseFloat(s.value).toFixed(1);update(false);});
+  document.getElementById('acProp').onclick=()=>update(true);
+  document.getElementById('acRand').onclick=()=>{sliders.forEach((s,i)=>{s.value=(Math.random()*2-1).toFixed(2);valSpans[i].textContent=parseFloat(s.value).toFixed(1);});update(true);};
+  update(false);
+})();
+
+/* ====== PPO CLIPPED OBJECTIVE ====== */
+(function(){
+  const cvs=document.getElementById('ppoCanvas');const ctx=cvs.getContext('2d');
+  const dpr=window.devicePixelRatio||1;const Wc=640,Hc=420;cvs.width=Wc*dpr;cvs.height=Hc*dpr;ctx.scale(dpr,dpr);
+  const epsS=document.getElementById('ppoEps'),aS=document.getElementById('ppoA');
+  const epsV=document.getElementById('ppoEpsV'),aV=document.getElementById('ppoAV');
+  const padL=58,padR=24,padT=24,padB=46;
+  const rMin=0,rMax=2;
+  function draw(){
+    const eps=parseFloat(epsS.value),A=parseFloat(aS.value);
+    epsV.textContent=eps.toFixed(2);aV.textContent=(A>=0?'+':'')+A.toFixed(2);
+    ctx.clearRect(0,0,Wc,Hc);
+    const x0=padL,x1=Wc-padR,y0=Hc-padB,y1=padT;
+    // y range
+    const yMax=1.2*Math.abs(A)+0.05, yMin=-yMax;
+    const X=r=>x0+(r-rMin)/(rMax-rMin)*(x1-x0);
+    const Y=v=>y0+(v-yMin)/(yMax-yMin)*(y1-y0);
+    // clip window shading
+    ctx.fillStyle='rgba(199,125,255,.10)';
+    ctx.fillRect(X(1-eps),y1,X(1+eps)-X(1-eps),y0-y1);
+    // grid + axes
+    ctx.strokeStyle='#222c3a';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x0,Y(0));ctx.lineTo(x1,Y(0));ctx.stroke(); // x axis (objective=0)
+    ctx.beginPath();ctx.moveTo(X(1),y1);ctx.lineTo(X(1),y0);ctx.stroke(); // r=1 line
+    // labels
+    ctx.fillStyle='#586374';ctx.font='11px JetBrains Mono, monospace';ctx.textAlign='center';
+    ctx.fillText('ratio  r = π_new / π_old',(x0+x1)/2,Hc-14);
+    ctx.fillText('1',X(1),y0+16);ctx.fillText('1−ε',X(1-eps),y0+16);ctx.fillText('1+ε',X(1+eps),y0+16);
+    ctx.save();ctx.translate(16,(y0+y1)/2);ctx.rotate(-Math.PI/2);ctx.fillText('objectif  L',0,0);ctx.restore();
+    // unclipped r*A (dashed gold)
+    ctx.strokeStyle='#ffb627';ctx.setLineDash([5,4]);ctx.lineWidth=1.6;ctx.beginPath();
+    for(let i=0;i<=200;i++){const r=rMin+(rMax-rMin)*i/200;const v=r*A;const px=X(r),py=Y(v);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();ctx.setLineDash([]);
+    // clipped objective (solid phosphor)
+    ctx.strokeStyle='#9fef00';ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<=200;i++){const r=rMin+(rMax-rMin)*i/200;const clipped=Math.max(1-eps,Math.min(1+eps,r))*A;const v=Math.min(r*A,clipped);const px=X(r),py=Y(v);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+    // marker at r=1
+    ctx.fillStyle='#4cc9f0';ctx.beginPath();ctx.arc(X(1),Y(A),5,0,7);ctx.fill();
+    // annotation
+    ctx.fillStyle=A>=0?'#9fef00':'#ff4d6d';ctx.font='600 12px JetBrains Mono, monospace';ctx.textAlign='left';
+    ctx.fillText(A>=0?'A > 0 : on encourage (plafonné)':'A < 0 : on décourage (planché)',x0+8,y1+16);
+  }
+  epsS.oninput=draw;aS.oninput=draw;draw();
+})();
+</script>
+</body>
+</html>
